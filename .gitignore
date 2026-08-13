@@ -1,0 +1,20 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 壓測產物：jtl 動輒數十 MB，HTML 報告是可再生的衍生物
+*.jtl
+*.jmeter.log
+report/
+run/
+reports/
+
+# 測試資料（可能含 token、帳號、一次性憑證）
+*token*
+*.session.json
+tokens.csv
+tickets*.csv
+
+.DS_Store
+Thumbs.db
