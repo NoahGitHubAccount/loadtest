@@ -1,0 +1,11 @@
+# tools/ 底下四支工具「不需要任何第三方套件」——
+# 只用標準庫（argparse、csv、re、sys、pathlib、collections、xml.etree.ElementTree）。
+# 這個檔案刻意保留為空依賴，是為了讓人不必翻原始碼就能確認這件事：
+#
+#   pip install -r requirements.txt      # 什麼都不會裝，這是預期行為
+#
+# 真正的環境需求是 Java 與 JMeter 這兩個「非 Python」的東西，見 README「環境需求」。
+#
+# 若你要把壓測報告轉成 Word 交付，才需要下面這個（本工具包不含轉檔腳本，
+# 列此僅供參考，故註解掉）：
+# python-docx>=1.1.0
