@@ -25,11 +25,75 @@
 
 這份工具包的目的就是讓這四類問題在**跑之前**或**解讀之前**被抓出來。
 
+## 環境需求
+
+分兩部分：**跑壓測需要 Java 與 JMeter**（非 Python），**分析工具只需要 Python**。
+
+| 元件 | 版本 | 必要性 | 用途 |
+|---|---|---|---|
+| Java (JRE/JDK) | 8 以上 | 跑壓測時必要 | JMeter 是 Java 程式，沒有它無法執行 |
+| Apache JMeter | 5.6.3（建議） | 跑壓測時必要 | 產生負載與 `.jtl` |
+| Python | 3.9 以上 | 分析時必要 | `tools/` 四支工具 |
+| 第三方 Python 套件 | 無 | — | 四支工具只用標準庫，`requirements.txt` 是空的 |
+
+驗證環境（實際輸出過的版本：Python 3.12.10、OpenJDK 1.8.0_482 Temurin、JMeter 5.6.3）：
+
+```bash
+java -version          # 要有輸出，否則 JMeter 起不來
+python --version        # 3.9+
+```
+
+### 安裝 JMeter
+
+JMeter 是**免安裝**的，解壓縮即可用，不需要管理員權限。
+
+```bash
+# 1) Java（若 java -version 沒有輸出才需要）
+#    Windows：winget install EclipseAdoptium.Temurin.17.JRE
+#    macOS  ：brew install temurin
+#    Linux  ：sudo apt install default-jre
+
+# 2) JMeter：下載 binary 壓縮檔並解開
+#    https://jmeter.apache.org/download_jmeter.cgi  →  apache-jmeter-5.6.3.zip
+#    解到一個「路徑不含空白與中文」的位置，例如 C:\Tools\apache-jmeter-5.6.3
+
+# 3) 驗證
+"C:\Tools\apache-jmeter-5.6.3\bin\jmeter.bat" --version      # Windows
+~/apache-jmeter-5.6.3/bin/jmeter --version                    # macOS / Linux
+```
+
+⚠ **解壓路徑不要含空白或中文** —— JMeter 的啟動腳本對含空白的路徑處理不佳，
+症狀是啟動時報找不到類別，很難聯想到路徑問題。
+
+⚠ **正式跑一律用非 GUI 模式**（`-n`）。GUI 模式本身就會成為瓶頸，
+用它跑出來的數字不能當結論。GUI 只用來編輯 jmx 或除錯。
+
+### JMeter 版本為什麼建議 5.6.3
+
+`tools/` 讀的是 jtl 的欄位名（`elapsed`、`Latency`、`Connect`、`bytes`、`allThreads`、
+`URL`、`responseMessage`）。這些欄位在 5.x 系列穩定，故 5.4～5.6 應該都可用，
+但只在 **5.6.3** 實測過。若換版本後工具解析不到欄位，先檢查
+`jmeter.save.saveservice.*` 設定是否把某些欄位關掉了 —— 特別是 `url` 與 `latency`，
+關掉它們會讓「數據有效性」的判斷失去依據。
+
+### 分析工具的安裝
+
+沒有安裝步驟，`git clone` 之後直接執行。
+
+```bash
+git clone https://github.com/NoahGitHubAccount/loadtest.git
+cd loadtest
+pip install -r requirements.txt      # 空依賴，可略過
+python tools/jtl_summary.py --help
+```
+
 ## 目錄
 
 ```
 docs/
-  01_壓測前準備.md    訂門檻、腳本擬定、模型預估（Little's Law）、資料準備、筆電準備、執行紀律
+  00_壓測前準備_三頁速讀.md   ★ 先讀這份：一頁一主題（腳本擬定／模型預估／筆電準備）
+  00_壓測前準備_三頁速讀.docx   同上的 Word 版，可直接列印給人看
+  01_壓測前準備.md    查閱型詳版：訂門檻、腳本擬定、模型預估、資料準備、筆電準備、執行紀律
   02_壓測後判讀.md    JMeter HTML 報告怎麼看：哪一頁、哪張圖、形狀代表什麼
   03_踩坑清單.md      30 條實測教訓，按「會造成什麼後果」分類
 tools/
@@ -38,7 +102,12 @@ tools/
   jtl_summary.py         逐交易 P50/P95/P99、達標判定、失敗三分類、慢樣本時間分佈
   analyse_ladder.py      階梯拐點、單調性檢查、末階逐交易
 SKILL.md                Claude Code skill 入口
+requirements.txt        空依賴（四支工具只用標準庫）；真正的需求是 Java 與 JMeter
 ```
+
+**兩份前準備文件的差別**：`00_` 是給人讀的三頁速讀，一次讀完就能開工；
+`01_` 是查閱型詳版，遇到具體問題時翻它（例如「思考時間到底該掛哪裡」
+「一次性資料要準備幾份」）。內容不衝突，`00_` 是 `01_` 的濃縮。
 
 ## 快速上手
 
